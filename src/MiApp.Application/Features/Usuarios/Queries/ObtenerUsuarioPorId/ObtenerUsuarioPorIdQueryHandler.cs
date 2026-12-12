@@ -1,23 +1,23 @@
 using MediatR;
 using MiApp.Application.Contracts.Persistence;
+using MiApp.Domain.Entities;
+using MiApp.Domain.Exceptions;
 
 namespace MiApp.Application.Features.Usuarios.Queries.ObtenerUsuarioPorId;
 
 public class ObtenerUsuarioPorIdQueryHandler : IRequestHandler<ObtenerUsuarioPorIdQuery, ObtenerUsuarioPorIdResponse>
 {
-    private readonly IApplicationDbContext _context;
+    private readonly IUserRepository _usuarios;
 
-    public ObtenerUsuarioPorIdQueryHandler(IApplicationDbContext context)
+    public ObtenerUsuarioPorIdQueryHandler(IUserRepository usuarios)
     {
-        _context = context;
+        _usuarios = usuarios;
     }
 
     public async Task<ObtenerUsuarioPorIdResponse> Handle(ObtenerUsuarioPorIdQuery request, CancellationToken cancellationToken)
     {
-        var usuario = await _context.Usuarios.FindAsync(new object[] { request.Id }, cancellationToken);
-
-        if (usuario == null)
-            throw new Exception($"No se encontró el usuario con ID {request.Id}.");
+        var usuario = await _usuarios.GetByIdAsync(request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Usuario), request.Id);
 
         return new ObtenerUsuarioPorIdResponse
         {

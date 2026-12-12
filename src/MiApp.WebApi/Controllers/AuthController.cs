@@ -1,7 +1,6 @@
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using MiApp.Application.Interfaces;
-using MiApp.Application.Contracts.Persistence;
-using MiApp.Domain.Exceptions;
+using MiApp.Application.Features.Auth.Commands.Login;
 
 namespace MiApp.WebApi.Controllers;
 
@@ -9,26 +8,20 @@ namespace MiApp.WebApi.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly IUserRepository _userRepo;
-    private readonly ITokenService _tokenService;
+    private readonly IMediator _mediator;
 
-    public AuthController(IUserRepository userRepo, ITokenService tokenService)
+    public AuthController(IMediator mediator)
     {
-        _userRepo = userRepo;
-        _tokenService = tokenService;
+        _mediator = mediator;
     }
 
+    /// <summary>
+    /// Validates the credentials and returns a JWT. Bad credentials -> 401.
+    /// </summary>
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginCommand command)
     {
-        var user = await _userRepo.GetByNombreUsuarioAsync(request.User);
-
-        if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
-            throw new DomainRuleException("Credenciales incorrectas");
-
-        var token = _tokenService.GenerateToken(user);
-        return Ok(new { token });
+        var resultado = await _mediator.Send(command);
+        return Ok(resultado);
     }
 }
-
-public record LoginRequest(string User, string Password);

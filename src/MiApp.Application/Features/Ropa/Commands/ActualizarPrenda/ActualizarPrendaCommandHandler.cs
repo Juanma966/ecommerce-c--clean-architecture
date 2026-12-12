@@ -7,34 +7,37 @@ namespace MiApp.Application.Features.Ropa.Commands.ActualizarPrenda;
 
 public class ActualizarPrendaCommandHandler : IRequestHandler<ActualizarPrendaCommand, ActualizarPrendaResponse>
 {
-    private readonly IApplicationDbContext _context;
+    private readonly IPrendaRepository _prendas;
+    private readonly ICategoryRepository _categories;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public ActualizarPrendaCommandHandler(IApplicationDbContext context)
+    public ActualizarPrendaCommandHandler(IPrendaRepository prendas, ICategoryRepository categories, IUnitOfWork unitOfWork)
     {
-        _context = context;
+        _prendas = prendas;
+        _categories = categories;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<ActualizarPrendaResponse> Handle(ActualizarPrendaCommand request, CancellationToken cancellationToken)
     {
-        var prenda = await _context.Prendas.FindAsync(new object[] { request.Id }, cancellationToken);
+        var prenda = await _prendas.GetByIdAsync(request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Prenda), request.Id);
 
-        if (prenda is null)
-            throw new NotFoundException(nameof(Prenda), request.Id);
+        if (!await _categories.ExistsAsync(request.CategoryId, cancellationToken))
+            throw new NotFoundException(nameof(Category), request.CategoryId);
 
-        prenda.Nombre = request.Nombre;
-        prenda.Descripcion = request.Descripcion;
-        prenda.Talle = request.Talle;
-        prenda.Color = request.Color;
-        prenda.CategoryId = request.CategoryId;
-        prenda.Precio = request.Precio;
-        prenda.Stock = request.Stock;
+        prenda.Actualizar(
+            request.Nombre, request.Descripcion, request.Talle, request.Color,
+            request.CategoryId, request.Precio);
+        prenda.AjustarStock(request.Stock);
 
-        await _context.SaveChangesAsync(cancellationToken);
+        // Entity is tracked: saving is enough
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ActualizarPrendaResponse
         {
             Exito = true,
-            Mensaje = $"Prenda '{request.Nombre}' actualizada correctamente.",
+            Mensaje = $"Prenda '{prenda.Nombre}' actualizada correctamente.",
             PrendaId = prenda.Id
         };
     }

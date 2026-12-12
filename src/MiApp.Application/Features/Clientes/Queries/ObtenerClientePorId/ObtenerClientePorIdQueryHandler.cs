@@ -1,23 +1,23 @@
 using MediatR;
 using MiApp.Application.Contracts.Persistence;
+using MiApp.Domain.Entities;
+using MiApp.Domain.Exceptions;
 
 namespace MiApp.Application.Features.Clientes.Queries.ObtenerClientePorId;
 
 public class ObtenerClientePorIdQueryHandler : IRequestHandler<ObtenerClientePorIdQuery, ObtenerClientePorIdResponse>
 {
-    private readonly IApplicationDbContext _context;
+    private readonly IClienteRepository _clientes;
 
-    public ObtenerClientePorIdQueryHandler(IApplicationDbContext context)
+    public ObtenerClientePorIdQueryHandler(IClienteRepository clientes)
     {
-        _context = context;
+        _clientes = clientes;
     }
 
     public async Task<ObtenerClientePorIdResponse> Handle(ObtenerClientePorIdQuery request, CancellationToken cancellationToken)
     {
-        var cliente = await _context.Clientes.FindAsync(new object[] { request.Id }, cancellationToken);
-
-        if (cliente == null)
-            throw new Exception($"No se encontró el cliente con ID {request.Id}.");
+        var cliente = await _clientes.GetByIdAsync(request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Cliente), request.Id);
 
         return new ObtenerClientePorIdResponse
         {

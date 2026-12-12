@@ -20,9 +20,9 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         // Datos iniciales
         builder.HasData(
-            new Category { Id = ElectronicaId, Name = "Electrónica" },
-            new Category { Id = RopaId, Name = "Ropa" },
-            new Category { Id = HogarId, Name = "Hogar" }
+            new Category(ElectronicaId, "Electrónica"),
+            new Category(RopaId, "Ropa"),
+            new Category(HogarId, "Hogar")
         );
     }
 }

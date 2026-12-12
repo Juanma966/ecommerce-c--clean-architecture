@@ -11,6 +11,10 @@ public class PedidoDetalleConfiguration : IEntityTypeConfiguration<PedidoDetalle
         builder.ToTable("PedidoDetalles");
 
         builder.HasKey(d => d.Id);
+        builder.Property(d => d.Id).ValueGeneratedNever(); // Guid generated in the domain
+
+        // Subtotal is calculated in C#, not persisted
+        builder.Ignore(d => d.Subtotal);
 
         builder.Property(d => d.Cantidad).IsRequired();
         builder.Property(d => d.PrecioUnitario).HasColumnType("decimal(18,2)");

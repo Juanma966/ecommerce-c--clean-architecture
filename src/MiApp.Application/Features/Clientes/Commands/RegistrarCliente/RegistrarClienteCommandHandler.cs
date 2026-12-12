@@ -6,31 +6,26 @@ namespace MiApp.Application.Features.Clientes.Commands.RegistrarCliente;
 
 public class RegistrarClienteCommandHandler : IRequestHandler<RegistrarClienteCommand, RegistrarClienteResponse>
 {
-    private readonly IApplicationDbContext _context;
+    private readonly IClienteRepository _clientes;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public RegistrarClienteCommandHandler(IApplicationDbContext context)
+    public RegistrarClienteCommandHandler(IClienteRepository clientes, IUnitOfWork unitOfWork)
     {
-        _context = context;
+        _clientes = clientes;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<RegistrarClienteResponse> Handle(RegistrarClienteCommand request, CancellationToken cancellationToken)
     {
-        var cliente = new Cliente
-        {
-            Nombre = request.Nombre,
-            Apellido = request.Apellido,
-            Email = request.Email,
-            Telefono = request.Telefono,
-            Activo = true
-        };
+        var cliente = Cliente.Create(request.Nombre, request.Apellido, request.Email, request.Telefono);
 
-        _context.Clientes.Add(cliente);
-        await _context.SaveChangesAsync(cancellationToken);
+        await _clientes.AddAsync(cliente, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new RegistrarClienteResponse
         {
             Exito = true,
-            Mensaje = $"Cliente {request.Nombre} {request.Apellido} registrado correctamente.",
+            Mensaje = $"Cliente {cliente.Nombre} {cliente.Apellido} registrado correctamente.",
             ClienteId = cliente.Id
         };
     }

@@ -13,19 +13,23 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // Registrar el DbContext con SQLite
+        // DbContext (Scoped: one instance per HTTP request) with SQLite
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlite(configuration.GetConnectionString("DefaultConnection")));
 
-        // Registrar la interfaz del DbContext
-        services.AddScoped<IApplicationDbContext>(provider =>
-            provider.GetRequiredService<ApplicationDbContext>());
+        // Unit of Work = the same scoped DbContext the repositories use
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<ApplicationDbContext>());
 
-        // Registrar repositorios
+        // Repositories (Scoped)
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IPrendaRepository, PrendaRepository>();
+        services.AddScoped<IPedidoRepository, PedidoRepository>();
+        services.AddScoped<IClienteRepository, ClienteRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
 
-        // Registrar servicios
+        // Services
         services.AddScoped<ITokenService, JwtTokenService>();
+        services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>(); // stateless
 
         return services;
     }

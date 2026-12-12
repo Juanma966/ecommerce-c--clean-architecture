@@ -13,6 +13,7 @@ public class PrendaConfiguration : IEntityTypeConfiguration<Prenda>
 
         // 2. Clave primaria
         builder.HasKey(p => p.Id);
+        builder.Property(p => p.Id).ValueGeneratedNever(); // Guid generated in the domain
 
         // 3. Propiedades y validaciones
         builder.Property(p => p.Nombre)

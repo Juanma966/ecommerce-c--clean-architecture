@@ -22,17 +22,17 @@ public class PedidosController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<CrearPedidoResponse>> Crear([FromBody] CrearPedidoCommand command)
     {
-        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         command.UsuarioId = userId;
 
         var resultado = await _mediator.Send(command);
         return CreatedAtAction(nameof(ObtenerPorId), new { id = resultado.PedidoId }, resultado);
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<ObtenerPedidoPorIdResponse>> ObtenerPorId(int id)
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ObtenerPedidoPorIdResponse>> ObtenerPorId(Guid id)
     {
-        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var query = new ObtenerPedidoPorIdQuery { Id = id, UsuarioId = userId };
 
         var resultado = await _mediator.Send(query);

@@ -4,5 +4,5 @@ public class ActualizarPrendaResponse
 {
     public bool Exito { get; set; }
     public string Mensaje { get; set; } = string.Empty;
-    public int PrendaId { get; set; }
+    public Guid PrendaId { get; set; }
 }

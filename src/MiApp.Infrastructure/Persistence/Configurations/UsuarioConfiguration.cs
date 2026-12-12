@@ -11,6 +11,10 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.ToTable("Usuarios");
 
         builder.HasKey(u => u.Id);
+        builder.Property(u => u.Id).ValueGeneratedNever(); // Guid generated in the domain
+
+        // User name must be unique (it is the login credential)
+        builder.HasIndex(u => u.NombreUsuario).IsUnique();
 
         builder.Property(u => u.NombreUsuario)
                .IsRequired()

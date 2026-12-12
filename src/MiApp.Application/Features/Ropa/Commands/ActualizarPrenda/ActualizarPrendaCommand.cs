@@ -4,7 +4,7 @@ namespace MiApp.Application.Features.Ropa.Commands.ActualizarPrenda;
 
 public class ActualizarPrendaCommand : IRequest<ActualizarPrendaResponse>
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
     public string Nombre { get; set; } = string.Empty;
     public string Descripcion { get; set; } = string.Empty;
     public string Talle { get; set; } = string.Empty;

@@ -11,6 +11,7 @@ public class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
         builder.ToTable("Clientes");
 
         builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).ValueGeneratedNever(); // Guid generated in the domain
 
         builder.Property(c => c.Nombre)
                .IsRequired()

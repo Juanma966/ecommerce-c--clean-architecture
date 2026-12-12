@@ -27,8 +27,8 @@ public class PrendasController : ControllerBase
         return Ok(resultado);
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<ObtenerPrendaPorIdResponse>> ObtenerPorId(int id)
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ObtenerPrendaPorIdResponse>> ObtenerPorId(Guid id)
     {
         var resultado = await _mediator.Send(new ObtenerPrendaPorIdQuery { Id = id });
         return Ok(resultado);
@@ -43,8 +43,8 @@ public class PrendasController : ControllerBase
     }
 
     [Authorize(Roles = "Admin")]
-    [HttpPut("{id}")]
-    public async Task<ActionResult<ActualizarPrendaResponse>> Actualizar(int id, [FromBody] ActualizarPrendaCommand command)
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ActualizarPrendaResponse>> Actualizar(Guid id, [FromBody] ActualizarPrendaCommand command)
     {
         command.Id = id;
         var resultado = await _mediator.Send(command);
@@ -52,8 +52,8 @@ public class PrendasController : ControllerBase
     }
 
     [Authorize(Roles = "Admin")]
-    [HttpDelete("{id}")]
-    public async Task<ActionResult<EliminarPrendaResponse>> Eliminar(int id)
+    [HttpDelete("{id:guid}")]
+    public async Task<ActionResult<EliminarPrendaResponse>> Eliminar(Guid id)
     {
         var resultado = await _mediator.Send(new EliminarPrendaCommand { Id = id });
         return Ok(resultado);

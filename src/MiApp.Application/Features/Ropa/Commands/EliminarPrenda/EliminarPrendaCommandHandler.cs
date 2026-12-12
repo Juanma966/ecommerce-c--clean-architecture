@@ -7,22 +7,28 @@ namespace MiApp.Application.Features.Ropa.Commands.EliminarPrenda;
 
 public class EliminarPrendaCommandHandler : IRequestHandler<EliminarPrendaCommand, EliminarPrendaResponse>
 {
-    private readonly IApplicationDbContext _context;
+    private readonly IPrendaRepository _prendas;
+    private readonly IPedidoRepository _pedidos;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public EliminarPrendaCommandHandler(IApplicationDbContext context)
+    public EliminarPrendaCommandHandler(IPrendaRepository prendas, IPedidoRepository pedidos, IUnitOfWork unitOfWork)
     {
-        _context = context;
+        _prendas = prendas;
+        _pedidos = pedidos;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<EliminarPrendaResponse> Handle(EliminarPrendaCommand request, CancellationToken cancellationToken)
     {
-        var prenda = await _context.Prendas.FindAsync(new object[] { request.Id }, cancellationToken);
+        var prenda = await _prendas.GetByIdAsync(request.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Prenda), request.Id);
 
-        if (prenda is null)
-            throw new NotFoundException(nameof(Prenda), request.Id);
+        // Order details keep a reference to the garment (FK Restrict)
+        if (await _pedidos.ExistsWithPrendaAsync(request.Id, cancellationToken))
+            throw new DomainRuleException("No se puede eliminar una prenda que forma parte de pedidos.");
 
-        _context.Prendas.Remove(prenda);
-        await _context.SaveChangesAsync(cancellationToken);
+        _prendas.Remove(prenda);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new EliminarPrendaResponse
         {

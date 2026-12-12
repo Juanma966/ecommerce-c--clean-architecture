@@ -1,5 +1,4 @@
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using MiApp.Application.Contracts.Persistence;
 using MiApp.Domain.Entities;
 using MiApp.Domain.Exceptions;
@@ -8,57 +7,46 @@ namespace MiApp.Application.Features.Pedidos.Commands.CrearPedido;
 
 public class CrearPedidoCommandHandler : IRequestHandler<CrearPedidoCommand, CrearPedidoResponse>
 {
-    private readonly IApplicationDbContext _context;
+    private readonly IUserRepository _usuarios;
+    private readonly IPrendaRepository _prendas;
+    private readonly IPedidoRepository _pedidos;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public CrearPedidoCommandHandler(IApplicationDbContext context)
+    public CrearPedidoCommandHandler(
+        IUserRepository usuarios,
+        IPrendaRepository prendas,
+        IPedidoRepository pedidos,
+        IUnitOfWork unitOfWork)
     {
-        _context = context;
+        _usuarios = usuarios;
+        _prendas = prendas;
+        _pedidos = pedidos;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<CrearPedidoResponse> Handle(CrearPedidoCommand request, CancellationToken cancellationToken)
     {
-        var usuario = await _context.Usuarios.FindAsync(new object[] { request.UsuarioId }, cancellationToken);
-        if (usuario is null)
-            throw new NotFoundException(nameof(Usuario), request.UsuarioId);
+        _ = await _usuarios.GetByIdAsync(request.UsuarioId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Usuario), request.UsuarioId);
 
-        var prendasIds = request.Items.Select(i => i.PrendaId).ToList();
-        var prendas = await _context.Prendas
-            .Where(p => prendasIds.Contains(p.Id))
-            .ToListAsync(cancellationToken);
+        // Tracked: stock changes are saved together with the order
+        var prendas = await _prendas.GetByIdsAsync(request.Items.Select(i => i.PrendaId), cancellationToken);
 
-        var pedido = new Pedido
-        {
-            UsuarioId = request.UsuarioId,
-            Fecha = DateTime.UtcNow,
-            Estado = "Pendiente"
-        };
-
-        decimal total = 0;
+        var pedido = Pedido.Create(request.UsuarioId);
 
         foreach (var item in request.Items)
         {
             var prenda = prendas.FirstOrDefault(p => p.Id == item.PrendaId)
                 ?? throw new NotFoundException(nameof(Prenda), item.PrendaId);
 
-            if (prenda.Stock < item.Cantidad)
-                throw new InsufficientStockException(item.Cantidad, prenda.Stock);
-
-            prenda.DescontarStock(item.Cantidad);
-
-            pedido.Detalles.Add(new PedidoDetalle
-            {
-                PrendaId = item.PrendaId,
-                Cantidad = item.Cantidad,
-                PrecioUnitario = prenda.Precio
-            });
-
-            total += prenda.Precio * item.Cantidad;
+            // Stock check, detail creation and total live in the domain
+            pedido.AgregarItem(prenda, item.Cantidad);
         }
 
-        pedido.Total = total;
+        await _pedidos.AddAsync(pedido, cancellationToken);
 
-        _context.Pedidos.Add(pedido);
-        await _context.SaveChangesAsync(cancellationToken);
+        // One SaveChanges = order + details + stock updates in a single transaction
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new CrearPedidoResponse
         {

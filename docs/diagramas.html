@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura e-commerce de ropa</title>
+<meta name="claude:search" content="Página de estudio con los diagramas de Clean Architecture de una Web API .NET 8 de e-commerce de ropa. Muestra los cuatro anillos (Domain, Application, Infrastructure, Presentation), el mapa de proyectos con sus referencias y un diagrama de secuencia interactivo que recorre paso a paso la creación de un pedido en cuatro escenarios. Incluye la tabla de excepciones a códigos HTTP y una guía para dibujar los diagramas a mano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e8eaed);--mute:light-dark(#5b6470,#9aa3ad);
+--line:light-dark(#d5dae0,#2c333c);--soft:light-dark(#f3f5f7,#161b22);
+--dom:light-dark(#a86f00,#ffc433);--app:light-dark(#0a5cff,#6b9bff);--inf:light-dark(#00854a,#33d17f);--web:light-dark(#d4211b,#ff6159);
+--acc:light-dark(#d4211b,#ff6159)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--mute)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--soft)}
+nav a:hover,nav a:focus-visible{background:var(--ink);color:var(--bg)}
+svg{display:block;max-width:100%;height:auto}
+svg text{fill:currentColor;font-family:Figtree,system-ui,sans-serif}
+figure{margin:0}
+figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:70ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:20px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.layers{display:grid;gap:12px}
+.layer{border-left:6px solid var(--c);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0}
+.layer b{color:var(--c);font-size:17px}
+.layer small{display:block;color:var(--mute);font-size:14px}
+.layer .k{font-size:15px;margin-top:4px}
+.alt{background:var(--soft)}
+.alt .layer{background:var(--bg)}
+.scrollx{overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.player{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:20px;align-items:start}
+@media(max-width:900px){.player{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:18px}
+.panel .n{color:var(--mute);font-size:14px;font-weight:600}
+.panel h3{color:var(--acc);font-size:20px;margin:4px 0 8px}
+.panel .f{font-size:14px;color:var(--mute);margin-top:8px}
+.panel .f code{color:var(--ink)}
+.ctl{display:flex;gap:8px;margin-top:14px}
+.ctl button{flex:1}
+.res{display:inline-block;font-weight:800;padding:2px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:15px}
+.err{display:grid;gap:8px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) 72px minmax(0,1.4fr);gap:12px;align-items:center;padding:10px 14px;background:var(--bg);border-radius:10px}
+.row .s{font-weight:800;font-size:22px;color:var(--acc);text-align:center}
+.row .w{color:var(--mute);font-size:14px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 60px}.row .w{grid-column:1/-1}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:16px}
+ol{padding-left:22px;margin:0}
+ol li{margin-bottom:10px}
+.phr{display:grid;gap:10px;margin-top:20px}
+.phr div{padding:12px 16px;border-radius:10px;background:var(--bg);border-left:6px solid var(--acc)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>Clean Architecture en tu e-commerce de ropa</h1>
+    <p class="lead">Las dependencias apuntan siempre hacia adentro: el dominio no conoce a nadie y todo lo demás depende de él.</p>
+    <div class="hero">
+      <figure>
+        <svg viewBox="0 0 520 520" role="img" aria-label="Cuatro anillos concéntricos: Domain en el centro, rodeado por Application, Infrastructure y Presentation. Una flecha va desde afuera hacia el centro.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker>
+          </defs>
+          <circle cx="260" cy="260" r="250" style="fill:var(--web);fill-opacity:.10;stroke:var(--web)" stroke-width="3"/>
+          <circle cx="260" cy="260" r="190" style="fill:var(--inf);fill-opacity:.12;stroke:var(--inf)" stroke-width="3"/>
+          <circle cx="260" cy="260" r="130" style="fill:var(--app);fill-opacity:.14;stroke:var(--app)" stroke-width="3"/>
+          <circle cx="260" cy="260" r="70" style="fill:var(--dom);fill-opacity:.22;stroke:var(--dom)" stroke-width="3"/>
+          <text x="260" y="44" text-anchor="middle" font-size="17" font-weight="800" style="fill:var(--web)">Presentation · WebApi</text>
+          <text x="260" y="104" text-anchor="middle" font-size="17" font-weight="800" style="fill:var(--inf)">Infrastructure</text>
+          <text x="260" y="164" text-anchor="middle" font-size="17" font-weight="800" style="fill:var(--app)">Application</text>
+          <text x="260" y="258" text-anchor="middle" font-size="19" font-weight="800" style="fill:var(--dom)">Domain</text>
+          <text x="260" y="278" text-anchor="middle" font-size="13">el núcleo</text>
+          <line x1="260" y1="500" x2="260" y2="336" style="stroke:var(--ink)" stroke-width="3" marker-end="url(#ah)"/>
+          <text x="272" y="470" font-size="13" font-weight="600">depende de</text>
+          <text x="272" y="486" font-size="13" font-weight="600">(hacia adentro)</text>
+        </svg>
+        <figcaption>Regla de dependencia: un anillo de adentro nunca menciona nada de un anillo de afuera.</figcaption>
+      </figure>
+      <div class="layers" id="layers"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Secciones">
+  <a href="#proyecto">Mapa de proyectos</a>
+  <a href="#flujo">Flujo de un pedido</a>
+  <a href="#errores">Errores → HTTP</a>
+  <a href="#dibujar">Cómo dibujarlo</a>
+</nav>
+
+<section class="band alt" id="proyecto">
+  <div class="wrap">
+    <h2>Infrastructure implementa lo que Application pide</h2>
+    <p>Esto es tu solución real: 4 proyectos y sus referencias. Application define las interfaces (los contratos) e Infrastructure las implementa con EF Core. Eso es el Principio de Inversión de Dependencias (la D de SOLID).</p>
+    <div class="scrollx">
+      <figure>
+        <svg viewBox="0 0 900 540" role="img" aria-label="Mapa de los cuatro proyectos. WebApi referencia a Application e Infrastructure. Infrastructure referencia a Application y Domain e implementa sus interfaces. Application referencia solo a Domain. Domain no referencia a nadie." style="min-width:640px">
+          <defs>
+            <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker>
+          </defs>
+          <g id="boxes"></g>
+          <line x1="420" y1="80" x2="476" y2="80" style="stroke:var(--ink)" stroke-width="2.5" marker-end="url(#ah2)"/>
+          <line x1="200" y1="240" x2="200" y2="296" style="stroke:var(--ink)" stroke-width="2.5" marker-end="url(#ah2)"/>
+          <line x1="700" y1="240" x2="700" y2="296" style="stroke:var(--ink)" stroke-width="2.5" marker-end="url(#ah2)"/>
+          <line x1="420" y1="420" x2="476" y2="420" style="stroke:var(--ink)" stroke-width="2.5" marker-end="url(#ah2)"/>
+          <path d="M490 220 L 424 306" style="stroke:var(--inf)" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#ah2)"/>
+          <text x="470" y="282" font-size="13" font-weight="700" style="fill:var(--inf)">implementa</text>
+          <text x="470" y="298" font-size="13" font-weight="700" style="fill:var(--inf)">las interfaces</text>
+        </svg>
+        <figcaption>Flecha llena: referencia entre proyectos (.csproj). Flecha punteada: Infrastructure implementa las interfaces de Application (IPrendaRepository, IUnitOfWork, ITokenService, IPasswordHasher).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="flujo">
+  <div class="wrap">
+    <h2>Un pedido cruza las capas y vuelve como DTO</h2>
+    <p>Elegí un escenario y avanzá paso a paso con los botones o con las flechas del teclado. Las flechas punteadas son la vuelta: una respuesta o una excepción que sube.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="Escenario"></div>
+    <div class="player">
+      <div class="scrollx"><svg id="seq" role="img" aria-label="Diagrama de secuencia del escenario elegido" style="min-width:720px"></svg></div>
+      <div class="panel" aria-live="polite">
+        <div class="n" id="pn"></div>
+        <h3 id="pt"></h3>
+        <p id="pd"></p>
+        <div class="f" id="pf"></div>
+        <div class="ctl">
+          <button id="prev" type="button">← Anterior</button>
+          <button id="next" type="button">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="errores">
+  <div class="wrap">
+    <h2>Toda excepción termina en el GlobalExceptionHandler</h2>
+    <p>Ningún controller tiene try/catch. La excepción sube hasta el primer middleware del pipeline, que la traduce a un código HTTP con formato ProblemDetails (RFC 7807).</p>
+    <div class="err" id="err"></div>
+  </div>
+</section>
+
+<section class="band" id="dibujar">
+  <div class="wrap">
+    <h2>Cómo dibujarlo de memoria en el examen</h2>
+    <div class="two">
+      <div>
+        <h3>Diagrama de arquitectura</h3>
+        <ol>
+          <li>Dibujá un círculo chico en el centro y escribí <b>Domain</b>.</li>
+          <li>Rodealo con tres anillos: <b>Application</b>, <b>Infrastructure</b> y <b>Presentation (WebApi)</b>.</li>
+          <li>Trazá una flecha de afuera hacia el centro con la frase <b>"las dependencias apuntan hacia adentro"</b>.</li>
+          <li>En cada anillo escribí 2 o 3 ejemplos de tu proyecto: <i>Prenda, Pedido</i> · <i>CrearPedidoHandler, IPrendaRepository</i> · <i>PrendaRepository, DbContext</i> · <i>PrendasController</i>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Diagrama de flujo (pedido OK)</h3>
+        <ol>
+          <li>Hacé 6 columnas: <b>Cliente · WebApi · Application · Domain · Infrastructure · BD</b>.</li>
+          <li>La ida: <b>Controller → MediatR → Validación → Handler → Repositorio → Entidad → UnitOfWork → BD</b>.</li>
+          <li>La vuelta, punteada: <b>DTO → Controller → 201 Created</b>.</li>
+          <li>Para el error: <b>excepción → GlobalExceptionHandler → ProblemDetails</b> con su código (400, 404, 422).</li>
+        </ol>
+      </div>
+    </div>
+    <h3 style="margin-top:28px">Frases que tenés que poder explicar</h3>
+    <div class="phr" id="phr"></div>
+  </div>
+</section>
+
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ── Layers (hero) ──
+  const layers = [
+    {c:'--web', n:'Presentation · MiApp.WebApi', r:'Recibe HTTP, delega a MediatR y responde. Sin lógica de negocio.', k:'Controllers, Program.cs (DI, JWT, pipeline), Swagger', d:'Conoce a Application e Infrastructure'},
+    {c:'--inf', n:'Infrastructure · MiApp.Infrastructure', r:'Los detalles técnicos: base de datos, JWT, BCrypt.', k:'ApplicationDbContext, Repositorios, Migraciones, JwtTokenService, GlobalExceptionHandler', d:'Conoce a Application y Domain'},
+    {c:'--app', n:'Application · MiApp.Application', r:'Los casos de uso: orquesta, no inventa reglas.', k:'Commands/Queries + Handlers, Validators, ValidationBehavior, interfaces de repositorio', d:'Conoce solo a Domain'},
+    {c:'--dom', n:'Domain · MiApp.Domain', r:'Las reglas del negocio, en C# puro.', k:'Prenda, Pedido, Usuario, Cliente, Category, excepciones de dominio', d:'No conoce a nadie · sin paquetes NuGet'}
+  ];
+  document.getElementById('layers').innerHTML = layers.map(l =>
+    `<div class="layer" style="--c:var(${l.c})"><b>${esc(l.n)}</b><div>${esc(l.r)}</div><div class="k">${esc(l.k)}</div><small>${esc(l.d)}</small></div>`).join('');
+
+  // ── Project map boxes ──
+  const boxes = [
+    {x:20, y:20, c:'--web', t:'MiApp.WebApi', l:['Controllers: Auth, Prendas, Pedidos,','  Clientes, Usuarios','Program.cs: DI, JWT, pipeline','Swagger con botón Authorize','Clave JWT en User Secrets']},
+    {x:480, y:20, c:'--inf', t:'MiApp.Infrastructure', l:['ApplicationDbContext (= IUnitOfWork)','Configurations (Fluent API) + Migrations','Repositories: Prenda, Pedido, Cliente,','  User, Category','JwtTokenService · BCryptPasswordHasher','GlobalExceptionHandler']},
+    {x:20, y:300, c:'--app', t:'MiApp.Application', l:['Features: Commands / Queries + Handlers','Validators (FluentValidation)','ValidationBehavior (pipeline MediatR)','Contracts: IPrendaRepository, IUnitOfWork…','ITokenService · IPasswordHasher']},
+    {x:480, y:300, c:'--dom', t:'MiApp.Domain', l:['Entities: Prenda, Pedido, PedidoDetalle,','  Usuario, Cliente, Category','BaseEntity (Id Guid) · EstadoPedido','Exceptions: NotFound, InsufficientStock,','  DomainRule · sin paquetes NuGet']}
+  ];
+  document.getElementById('boxes').innerHTML = boxes.map(b =>
+    `<rect x="${b.x}" y="${b.y}" width="400" height="220" rx="14" style="fill:var(--bg);stroke:var(${b.c})" stroke-width="3"/>` +
+    `<rect x="${b.x}" y="${b.y}" width="400" height="44" rx="14" style="fill:var(${b.c})"/>` +
+    `<rect x="${b.x}" y="${b.y + 30}" width="400" height="14" style="fill:var(${b.c})"/>` +
+    `<text x="${b.x + 18}" y="${b.y + 29}" font-size="18" font-weight="800" style="fill:var(--bg)">${esc(b.t)}</text>` +
+    b.l.map((t, i) => `<text x="${b.x + 18}" y="${b.y + 74 + i * 26}" font-size="14.5">${esc(t)}</text>`).join('')
+  ).join('');
+
+  // ── Sequence scenarios ──
+  const lanes = [
+    {n:'Cliente', c:'--mute'}, {n:'WebApi', c:'--web'}, {n:'Application', c:'--app'},
+    {n:'Domain', c:'--dom'}, {n:'Infrastructure', c:'--inf'}, {n:'Base de datos', c:'--mute'}
+  ];
+  const auth = {f:1, t:1, l:'UseAuthentication valida JWT', d:'El middleware verifica firma, emisor, audiencia y vencimiento del token. El usuario queda identificado con sus claims.', a:'Program.cs'};
+  const send = {f:1, t:2, l:'mediator.Send(command)', d:'El controller toma el UsuarioId del claim NameIdentifier, arma CrearPedidoCommand y lo envía a MediatR. No tiene lógica de negocio.', a:'PedidosController.cs'};
+  const valOk = {f:2, t:2, l:'ValidationBehavior OK', d:'Antes del handler corre CrearPedidoCommandValidator: items no vacíos y cantidad entre 1 y 100. Todo válido, sigue al handler.', a:'ValidationBehavior.cs'};
+  const repo = {f:2, t:4, l:'IPrendaRepository.GetByIdsAsync', d:'El handler pide el usuario y las prendas a los repositorios. Solo conoce las interfaces, no sabe que existe EF Core.', a:'CrearPedidoCommandHandler.cs'};
+  const sel = {f:4, t:5, l:'SELECT Prendas', d:'PrendaRepository consulta SQLite con EF Core. Las prendas quedan trackeadas para poder modificar su stock.', a:'PrendaRepository.cs'};
+  const add = {f:2, t:3, l:'Pedido.AgregarItem()', d:'El handler delega en el dominio: Pedido.Create y AgregarItem por cada prenda. La entidad crea el detalle y calcula el total.', a:'Pedido.cs'};
+  const ghe = (d, a) => ({f:1, t:1, l:'GlobalExceptionHandler', d, a:a || 'GlobalExceptionHandler.cs'});
+
+  const scen = [
+    {id:'ok', n:'Pedido OK', res:'201', s:[
+      {f:0, t:1, l:'POST /api/pedidos + token', d:'El cliente envía los items del pedido con el header Authorization: Bearer <token>.', a:'Request HTTP'},
+      auth, send, valOk, repo, sel, add,
+      {f:3, t:3, l:'Prenda.DescontarStock()', d:'La regla vive en la entidad: si hay stock suficiente, lo descuenta. Si no, lanzaría InsufficientStockException.', a:'Prenda.cs'},
+      {f:2, t:4, l:'IUnitOfWork.SaveChangesAsync', d:'Un solo SaveChanges para todo: pedido, detalles y stock. O se guarda todo o no se guarda nada.', a:'ApplicationDbContext.cs'},
+      {f:4, t:5, l:'INSERT + UPDATE (1 transacción)', d:'EF Core genera el INSERT de Pedidos y PedidoDetalles y el UPDATE del stock dentro de una misma transacción.', a:'ApplicationDbContext.cs'},
+      {f:2, t:1, r:1, l:'CrearPedidoResponse (DTO)', d:'El handler devuelve un DTO con el id y el total. Nunca devuelve la entidad de dominio.', a:'CrearPedidoResponse.cs'},
+      {f:1, t:0, r:1, l:'201 Created', d:'El controller responde 201 Created con la ubicación del pedido nuevo (CreatedAtAction).', a:'PedidosController.cs'}
+    ]},
+    {id:'val', n:'Datos inválidos', res:'400', s:[
+      {f:0, t:1, l:'POST con items: []', d:'El cliente manda un pedido sin prendas.', a:'Request HTTP'},
+      auth, send,
+      {f:2, t:2, l:'ValidationBehavior falla', d:'CrearPedidoCommandValidator detecta "El pedido debe tener al menos una prenda" y lanza ValidationException. El handler nunca se ejecuta.', a:'CrearPedidoCommandValidator.cs'},
+      {f:2, t:1, r:1, l:'ValidationException sube', d:'La excepción sube por el pipeline. Nadie la atrapa con try/catch.', a:'—'},
+      ghe('La mapea a 400 y arma un ValidationProblemDetails con el campo errors, agrupado por propiedad.'),
+      {f:1, t:0, r:1, l:'400 + errors', d:'Respuesta application/problem+json: { "errors": { "Items": ["El pedido debe tener al menos una prenda"] } }', a:'ProblemDetails'}
+    ]},
+    {id:'stock', n:'Sin stock', res:'422', s:[
+      {f:0, t:1, l:'POST cantidad: 50', d:'El cliente pide 50 unidades de una prenda con solo 5 en stock.', a:'Request HTTP'},
+      auth, send, valOk, repo, sel, add,
+      {f:3, t:3, l:'DescontarStock lanza', d:'50 > 5: la entidad lanza InsufficientStockException, que hereda de DomainException.', a:'Prenda.cs'},
+      {f:3, t:1, r:1, l:'InsufficientStockException sube', d:'Nunca se llegó a SaveChanges, así que la base de datos no se modificó: el stock sigue en 5.', a:'—'},
+      ghe('DomainException se mapea a 422 Unprocessable Entity: el dato es válido, pero viola una regla de negocio.'),
+      {f:1, t:0, r:1, l:'422 ProblemDetails', d:'{ "title": "Cannot reserve 50 units — only 5 available", "status": 422 }', a:'ProblemDetails'}
+    ]},
+    {id:'auth', n:'Sin token', res:'401', s:[
+      {f:0, t:1, l:'POST sin Authorization', d:'El cliente llama a /api/pedidos sin el header del token.', a:'Request HTTP'},
+      {f:1, t:1, l:'UseAuthentication: sin identidad', d:'No hay token para validar: el usuario queda anónimo.', a:'Program.cs'},
+      {f:1, t:1, l:'UseAuthorization: [Authorize] corta', d:'El controller tiene [Authorize] y el usuario no está autenticado: el pipeline corta acá.', a:'PedidosController.cs'},
+      {f:1, t:0, r:1, l:'401 Unauthorized', d:'El controller nunca se ejecuta. Con un token válido pero sin el rol pedido (por ejemplo un User borrando una prenda) la respuesta sería 403 Forbidden.', a:'Respuesta HTTP'}
+    ]}
+  ];
+
+  let cur = 0, step = 0;
+  const svg = document.getElementById('seq');
+  const LX = i => 70 + i * 164, W = 960, Y0 = 84, DY = 46;
+
+  const drawSeq = () => {
+    const sc = scen[cur], n = sc.s.length, H = Y0 + n * DY + 10;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let h = `<defs>
+      <marker id="mi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker>
+      <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--acc)"/></marker></defs>`;
+    h += lanes.map((l, i) =>
+      `<rect x="${LX(i) - 72}" y="12" width="144" height="34" rx="8" style="fill:var(${l.c});fill-opacity:.16;stroke:var(${l.c})" stroke-width="2"/>` +
+      `<text x="${LX(i)}" y="34" text-anchor="middle" font-size="14" font-weight="800">${esc(l.n)}</text>` +
+      `<line x1="${LX(i)}" y1="46" x2="${LX(i)}" y2="${H - 6}" style="stroke:var(--line)" stroke-width="2" stroke-dasharray="4 5"/>`).join('');
+    h += sc.s.map((s, i) => {
+      const y = Y0 + i * DY, on = i === step, op = i <= step ? 1 : .18;
+      const col = on ? 'var(--acc)' : 'var(--ink)', mk = on ? 'ma' : 'mi', sw = on ? 3 : 2;
+      const dash = s.r ? 'stroke-dasharray="7 5"' : '';
+      const fw = on ? 800 : 600;
+      if (s.f === s.t) {
+        const x = LX(s.f);
+        return `<g opacity="${op}" data-i="${i}" style="cursor:pointer"><path d="M${x} ${y - 6} h34 v18 h-30" fill="none" style="stroke:${col}" stroke-width="${sw}" marker-end="url(#${mk})"/>` +
+          `<text x="${x + 42}" y="${y + 8}" font-size="13" font-weight="${fw}" style="fill:${col}">${esc(s.l)}</text></g>`;
+      }
+      const x1 = LX(s.f), x2 = LX(s.t), d = x2 > x1 ? 1 : -1;
+      return `<g opacity="${op}" data-i="${i}" style="cursor:pointer"><line x1="${x1 + d * 4}" y1="${y}" x2="${x2 - d * 4}" y2="${y}" style="stroke:${col}" stroke-width="${sw}" ${dash} marker-end="url(#${mk})"/>` +
+        `<text x="${(x1 + x2) / 2}" y="${y - 8}" text-anchor="middle" font-size="13" font-weight="${fw}" style="fill:${col}">${esc(s.l)}</text></g>`;
+    }).join('');
+    svg.innerHTML = h;
+
+    const s = sc.s[step];
+    document.getElementById('pn').textContent = `Paso ${step + 1} de ${n} · ${lanes[s.f].n}${s.f !== s.t ? ' → ' + lanes[s.t].n : ''}`;
+    document.getElementById('pt').textContent = s.l;
+    document.getElementById('pd').textContent = s.d;
+    document.getElementById('pf').innerHTML = `Dónde está: <code>${esc(s.a)}</code>` +
+      (step === n - 1 ? ` · Resultado: <span class="res">${esc(sc.res)}</span>` : '');
+    document.getElementById('prev').disabled = step === 0;
+    document.getElementById('next').disabled = step === n - 1;
+  };
+
+  const tabs = document.getElementById('tabs');
+  const drawTabs = () => {
+    tabs.innerHTML = scen.map((s, i) =>
+      `<button type="button" id="sc-${s.id}" data-i="${i}" aria-pressed="${i === cur}">${esc(s.n)} → ${esc(s.res)}</button>`).join('');
+  };
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cur = +b.dataset.i; step = 0; drawTabs(); drawSeq();
+  });
+  svg.addEventListener('click', e => {
+    const g = e.target.closest('g[data-i]'); if (!g) return;
+    step = +g.dataset.i; drawSeq();
+  });
+  const go = d => { step = Math.max(0, Math.min(scen[cur].s.length - 1, step + d)); drawSeq(); };
+  document.getElementById('prev').addEventListener('click', () => go(-1));
+  document.getElementById('next').addEventListener('click', () => go(1));
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+  drawTabs(); drawSeq();
+
+  // ── Errors → HTTP ──
+  const errs = [
+    ['ValidationException', '400', 'ValidationBehavior, cuando un validator falla'],
+    ['InvalidCredentialsException', '401', 'LoginCommandHandler, con usuario o contraseña incorrectos'],
+    ['Sin token / token inválido', '401', 'Middleware UseAuthentication + [Authorize]'],
+    ['Token válido sin el rol', '403', '[Authorize(Roles = "Admin")]'],
+    ['NotFoundException', '404', 'Handlers, cuando el repositorio devuelve null'],
+    ['DomainException (InsufficientStock, DomainRule)', '422', 'Entidades del dominio, cuando se viola una regla'],
+    ['Cualquier otra excepción', '500', 'Un bug: se loguea y no se expone el stacktrace']
+  ];
+  document.getElementById('err').innerHTML = errs.map(e =>
+    `<div class="row"><b>${esc(e[0])}</b><span class="s">${esc(e[1])}</span><span class="w">${esc(e[2])}</span></div>`).join('');
+
+  // ── Key phrases ──
+  const phr = [
+    '<b>Regla de dependencia:</b> las dependencias del código apuntan solo hacia adentro. Domain no tiene ningún using de las otras capas.',
+    '<b>Inversión de dependencias (DIP):</b> Application define IPrendaRepository e Infrastructure la implementa. El handler depende de la abstracción, no de EF Core.',
+    '<b>El handler orquesta, la entidad decide:</b> CrearPedidoHandler no valida el stock; lo hace Prenda.DescontarStock().',
+    '<b>Unit of Work:</b> un solo SaveChanges por caso de uso, así el pedido y el stock se guardan juntos o no se guarda nada.',
+    '<b>CQRS:</b> los Commands modifican (CrearPedido) y las Queries solo leen (ObtenerPedidoPorId, con AsNoTracking).',
+    '<b>Errores centralizados:</b> excepción tipada → GlobalExceptionHandler → ProblemDetails. Los controllers no tienen try/catch.'
+  ];
+  document.getElementById('phr').innerHTML = phr.map(p => `<div>${p}</div>`).join('');
+}
+</script>
+</body>
+</html>
